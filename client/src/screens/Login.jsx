@@ -23,9 +23,7 @@ export default function Login() {
     <div className="flex min-h-full flex-col justify-center px-6">
       <div className="mx-auto w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 font-chinese text-3xl font-bold text-white">
-            汉
-          </div>
+          <img src="/icon-192.png" alt="Hanyu" className="mx-auto mb-3 h-16 w-16 rounded-2xl" />
           <h1 className="text-2xl font-semibold">Hanyu</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">Learn Mandarin</p>
         </div>
