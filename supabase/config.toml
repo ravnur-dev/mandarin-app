@@ -1,0 +1,6 @@
+# Supabase CLI project config. Set project_id to your project ref, then run
+# `supabase link --project-ref <ref>` and `supabase db push` (docs/SETUP.md Step 2).
+project_id = "hanyu-app"
+
+[db]
+major_version = 15

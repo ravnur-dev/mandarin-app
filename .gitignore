@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment — keep .env.example, ignore real env files
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+client/dist/
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Misc
+.DS_Store
+*.log
+npm-debug.log*
+
+# Local agent / IDE config
+.claude/
