@@ -124,12 +124,13 @@ function Session({ session, setSession, mode, setMode, onDone }) {
   const shownAt = useRef(Date.now())
   const inputRef = useRef(null)
 
-  // Reset per-card state when the front card changes.
+  // Reset per-card state when the front card changes. Do NOT auto-focus the
+  // input — on mobile that opens the keyboard and scrolls the card out of view.
+  // The user taps the field when ready to answer.
   useEffect(() => {
     setAnswer('')
     setFeedback(null)
     shownAt.current = Date.now()
-    inputRef.current?.focus()
   }, [card?.id])
 
   const review = useMutation({
