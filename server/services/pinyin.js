@@ -9,7 +9,14 @@ function stripTones(str) {
     .replace(/\s+/g, '')
 }
 
-function levenshtein(a, b) {
+// Vocabulary answers are short. Cap the compared lengths so a maliciously long
+// user-supplied string can't drive the O(m·n) loops into a DoS (the inputs are
+// user-controlled — e.g. a flashcard answer).
+const MAX_LEN = 64
+
+function levenshtein(input, target) {
+  const a = String(input).slice(0, MAX_LEN)
+  const b = String(target).slice(0, MAX_LEN)
   const m = a.length
   const n = b.length
   if (m === 0) return n

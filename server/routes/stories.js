@@ -149,18 +149,25 @@ router.post('/:id/annotate', async (req, res) => {
 router.post('/generate', async (req, res) => {
   const sb = getSupabase()
   const userId = req.user.id
-  const { topic, hsk_level = '2', length = 'short', new_word_count = 7 } = req.body || {}
-  if (!topic || !String(topic).trim()) return res.status(400).json({ error: 'topic is required' })
+  // Coerce body fields to known scalar types (a client can send arrays/objects;
+  // accepting them unchecked is a type-confusion risk). Reject anything that
+  // isn't a plain string for `topic`.
+  const body = req.body || {}
+  const topic = typeof body.topic === 'string' ? body.topic.trim() : ''
+  const hskLevel = ['1', '2', '3', '4'].includes(String(body.hsk_level)) ? String(body.hsk_level) : '2'
+  const length = body.length === 'medium' ? 'medium' : 'short'
+  const newWordCount = Number.isFinite(Number(body.new_word_count)) ? Number(body.new_word_count) : 7
+  if (!topic) return res.status(400).json({ error: 'topic is required' })
 
   const { data: vocab } = await sb.from('vocab_items').select('hanzi,pinyin,english').eq('user_id', userId)
 
   let result
   try {
     result = await generateStory({
-      topic: String(topic).trim(),
-      hskLevel: hsk_level,
+      topic,
+      hskLevel,
       length,
-      newWordCount: new_word_count,
+      newWordCount,
       vocabList: (vocab || []).map((v) => ({ hanzi: v.hanzi, pinyin: v.pinyin, english: v.english })),
     })
   } catch (err) {
@@ -173,7 +180,7 @@ router.post('/generate', async (req, res) => {
     .insert({
       title_zh: result.title_zh,
       title_en: result.title_en,
-      hsk_level: String(hsk_level),
+      hsk_level: hskLevel,
       category: 'custom',
       word_count: wordCount,
       ai_generated: true,

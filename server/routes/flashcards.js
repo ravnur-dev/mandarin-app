@@ -38,7 +38,9 @@ router.get('/due', async (req, res) => {
 router.post('/review', async (req, res) => {
   const sb = getSupabase()
   const userId = req.user.id
-  const { vocabId, mode, answer = '', peeked = false, responseMs = null } = req.body || {}
+  const body = req.body || {}
+  const { vocabId, mode, peeked = false, responseMs = null } = body
+  const answer = typeof body.answer === 'string' ? body.answer : '' // never trust array/object input
 
   if (!vocabId || !['zh_to_en', 'en_to_zh'].includes(mode)) {
     return res.status(400).json({ error: 'vocabId and valid mode are required' })
