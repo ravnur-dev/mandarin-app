@@ -152,11 +152,13 @@ router.post('/generate', async (req, res) => {
   // Coerce body fields to known scalar types (a client can send arrays/objects;
   // accepting them unchecked is a type-confusion risk). Reject anything that
   // isn't a plain string for `topic`.
-  const body = req.body || {}
+  // Guard that the body is a plain object (not an array/string) and type-check
+  // each field before use, so a tampered request can't cause type confusion.
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {}
   const topic = typeof body.topic === 'string' ? body.topic.trim() : ''
-  const hskLevel = ['1', '2', '3', '4'].includes(String(body.hsk_level)) ? String(body.hsk_level) : '2'
-  const length = body.length === 'medium' ? 'medium' : 'short'
-  const newWordCount = Number.isFinite(Number(body.new_word_count)) ? Number(body.new_word_count) : 7
+  const hskLevel = typeof body.hsk_level === 'string' && ['1', '2', '3', '4'].includes(body.hsk_level) ? body.hsk_level : '2'
+  const lengthPref = typeof body.length === 'string' && body.length === 'medium' ? 'medium' : 'short'
+  const newWordCount = typeof body.new_word_count === 'number' && Number.isFinite(body.new_word_count) ? body.new_word_count : 7
   if (!topic) return res.status(400).json({ error: 'topic is required' })
 
   const { data: vocab } = await sb.from('vocab_items').select('hanzi,pinyin,english').eq('user_id', userId)
@@ -166,7 +168,7 @@ router.post('/generate', async (req, res) => {
     result = await generateStory({
       topic,
       hskLevel,
-      length,
+      length: lengthPref,
       newWordCount,
       vocabList: (vocab || []).map((v) => ({ hanzi: v.hanzi, pinyin: v.pinyin, english: v.english })),
     })
